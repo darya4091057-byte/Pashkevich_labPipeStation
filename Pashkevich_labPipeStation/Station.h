@@ -32,7 +32,7 @@ public:
         return ((double)(total - working) / total) * 100.0;
     }
 
-    void print() const;
+    //void print() const;
 
     friend std::ostream& operator<<(std::ostream& os, const Station& s);
     friend std::istream& operator>>(std::istream& is, Station& s);

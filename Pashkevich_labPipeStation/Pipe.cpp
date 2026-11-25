@@ -5,11 +5,17 @@ using namespace std;
 
 int Pipe::nextId = 1;
 
+
 Pipe::Pipe() {
     id = nextId++;
     diameter = 0;
     length = 0;
     repair = false;
+}
+
+int Pipe::max_id()
+{
+    return nextId;
 }
 
 istream& operator>>(istream& is, Pipe& p) {
@@ -26,11 +32,12 @@ istream& operator>>(istream& is, Pipe& p) {
     return is;
 }
 
-void Pipe::print() const {
-    cout << "[" << id << "] " << name
-        << " d=" << diameter
-        << " l=" << length
-        << " " << (repair ? "в ремонте" : "рабочая") << "\n";
+ostream& operator<<(ostream& os, const Pipe& p) {
+    cout << "[" << p.id << "] " << p.name
+        << " d=" << p.diameter
+        << " l=" << p.length
+        << " " << (p.repair ? "в ремонте" : "рабочая") << "\n";
+    return os;
 }
 
 ofstream& operator<<(ofstream& os, const Pipe& p) {
@@ -61,7 +68,7 @@ void editPipe(unordered_map<int, Pipe>& pipes) {
     cout << "ID трубы: ";
     int id = GetCorrectNumber<int>(1, 10000);
     if (pipes.count(id)) {
-        pipes[id].setRepair(!pipes[id].isRepair());
+        pipes[id].Switch();
         cout << "Статус изменен\n";
     }
     else cout << "Не найдено\n";
@@ -92,13 +99,15 @@ void searchPipes(const unordered_map<int, Pipe>& pipes) {
         INPUT_LINE(cin, name);
 
         auto result = FindByFilter(pipes, filterPipeName, name);
-        for (int id : result) pipes.at(id).print();
+        for (int id : result) 
+            cout << pipes.at(id);
     }
     else {
         cout << "1-в ремонте, 0-рабочие: ";
         bool rep = GetCorrectNumber<int>(0, 1);
         auto result = FindByFilter(pipes, filterPipeRepair, rep);
-        for (int id : result) pipes.at(id).print();
+        for (int id : result)
+            cout << pipes.at(id);
     }
 }
 
@@ -108,17 +117,17 @@ void batchEditPipes(unordered_map<int, Pipe>& pipes) {
     cout << "1-все, 2-по ID: ";
     if (GetCorrectNumber<int>(1, 2) == 1) {
         for (auto& [id, p] : pipes) {
-            p.setRepair(!p.isRepair());
+            p.Switch();
         }
         cout << "Все изменены\n";
         return;
     }
     while (true) {
         cout << "ID (0-выход): ";
-        int id = GetCorrectNumber<int>(0, 10000);
+        int id = GetCorrectNumber<int>(0, Pipe::max_id());//!!!
         if (id == 0) return;
-        if (pipes.count(id)) {
-            pipes[id].setRepair(!pipes[id].isRepair());
+        if (pipes.contains(id)) {//!!
+            pipes[id].Switch();//!!
             cout << "Изменено\n";
         }
         else {

@@ -25,12 +25,13 @@ istream& operator>>(istream& is, Station& s) {
     return is;
 }
 
-void Station::print() const {
-    cout << "[" << id << "] " << name
-        << " цехов " << total
-        << " работают " << working
-        << " класс " << classNum
-        << " незадействовано " << getLoad() << "%\n";
+ostream& operator<<(ostream& os, const Station& s) {
+    cout << "[" << s.id << "] " << s.name
+        << " цехов " << s.total
+        << " работают " << s.working
+        << " класс " << s.classNum
+        << " незадействовано " << s.getLoad() << "%\n";
+    return os;
 }
 
 ofstream& operator<<(ofstream& os, const Station& s) 
@@ -99,12 +100,13 @@ void searchStations(const unordered_map<int, Station>& stations) {
 
         auto result = FindByFilter(stations, filterCSName, name);
         for (int id : result) 
-            stations.at(id).print();
+            cout << stations.at(id);
     }
     else {
         cout << "Загрузка меньше (%): ";
         double maxLoad = GetCorrectNumber<double>(0, 100);
         auto result = FindByFilter(stations, filterCSPercent, maxLoad);
-        for (int id : result) stations.at(id).print();
+        for (int id : result)
+            cout << stations.at(id);
     }
 }

@@ -15,15 +15,15 @@ private:
 
 public:
     Pipe();
+    static int max_id();
 
     int getId() const { return id; }
     std::string getName() const { return name; }
     int getDiameter() const { return diameter; }
     bool isRepair() const { return repair; }
+    //void setRepair(bool r) { repair = r; }
+    void Switch() { repair = !repair; }
 
-    void setRepair(bool r) { repair = r; }
-
-    void print() const;
 
     friend std::ostream& operator<<(std::ostream& os, const Pipe& p);
     friend std::istream& operator>>(std::istream& is, Pipe& p);

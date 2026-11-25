@@ -56,9 +56,6 @@ int main() {
     if (logfile)
         cerr_out.redirect(logfile);
 
-    unordered_map<int, Pipe> pipes;
-    unordered_map<int, Station> stations;
-
     GTS network;
     int choice = -1;
 

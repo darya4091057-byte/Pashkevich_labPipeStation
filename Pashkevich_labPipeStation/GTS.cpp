@@ -15,11 +15,11 @@ void GTS::addStation() {
 
 void GTS::showAll() const {
 	for (const auto [id, p] : pipes) {
-		p.print();
+		cout << p;
 	}
 
 	for (const auto [id, s] : stations) {
-		s.print();
+		cout << s;
 	}
 }
 
@@ -355,7 +355,7 @@ int GTS::findReadyStation(const vector<int>& incoming) const {
 
 	for (int i = 0; i < n; i++) {
 		if (incoming[i] == 0) {
-			return 1;
+			return i;
 		}
 	}
 	return -1;
