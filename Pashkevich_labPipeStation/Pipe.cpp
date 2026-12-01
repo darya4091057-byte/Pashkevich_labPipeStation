@@ -21,8 +21,16 @@ int Pipe::max_id()
 istream& operator>>(istream& is, Pipe& p) {
     cout << "Название: ";
     INPUT_LINE(is, p.name);
-    cout << "Диаметр (мм): ";
-    p.diameter = GetCorrectNumber<int>(1, 10000);
+    //cout << "Диаметр (мм): ";
+    //p.diameter = GetCorrectNumber<int>(1, 10000);
+    while (true) {
+        cout << "Диаметр: 500, 700, 1000 или 1400 мм: ";
+        p.diameter = GetCorrectNumber<int>(500, 1400);
+        if (p.diameter == 500 || p.diameter == 700 || p.diameter == 1000 || p.diameter == 1400) {
+            break;
+        }
+        cout << "Недопустимый диаметр\n";
+    }
     cout << "Длина (км): ";
     p.length = GetCorrectNumber<double>(0.1, 10000);
     cout << "В ремонте? (0-нет, 1-да): ";

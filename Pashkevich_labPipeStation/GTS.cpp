@@ -51,6 +51,16 @@ void GTS::deletePipe() {
 	cout << "ID трубы для удаления: ";
 	int id = GetCorrectNumber<int>(1, 10000);
 
+	if (links.count(id) != 0) {
+		cout << "Стоп, по этой трубе течет газ (она соединяет КС "
+			<< links[id].fromStationId << " и КС " << links[id].toStationId << ").\n";
+		cout << "Точно хотите удалить её? (1-да, 0-нет): ";
+		if (GetCorrectNumber<int>(0, 1) == 0) {
+			cout << "Удаление отменено\n";
+			return;
+		}
+	}
+
 	if (pipes.erase(id)) {
 		links.erase(id);
 		cout << "Удалено\n";
@@ -71,6 +81,24 @@ void GTS::deleteStation() {
 	if (stations.count(id) == 0) {
 		cout << "Не найдено\n";
 		return;
+	}
+
+	bool hasLinks = false;
+	for (const auto& [pipeId, link] : links) {
+		if (link.fromStationId == id || link.toStationId == id) {
+			hasLinks = true;
+			break;
+		}
+	}
+
+	if (hasLinks) {
+		cout << "Стоп, этой КС связаны трубы, по которым течёт газ.\n";
+		cout << "При удалении КС все её соединения будут разорваны.\n";
+		cout << "Точно хотите её удалить? (1-да, 0-нет): ";
+		if (GetCorrectNumber<int>(0, 1) == 0) {
+			cout << "Удаление отменено\n";
+			return;
+		}
 	}
 
 	for (auto it = links.begin(); it != links.end(); ) {
