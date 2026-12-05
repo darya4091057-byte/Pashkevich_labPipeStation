@@ -8,7 +8,105 @@
 #include <limits>
 #include <queue>
 #include <utility>
+#include <climits>
+#include <queue>
+#include <vector>
 using namespace std;
+
+namespace {
+
+	struct Edge {
+		int from;
+		int to;
+		long long capacity;
+	};
+
+	struct Graph {
+		int n;
+		std::vector<Edge> edges;
+	};
+
+	inline long long participant_2(const Graph& graph, int source, int sink) {
+		int n = graph.n;
+		if (source == sink) return 0;
+
+		std::vector<std::vector<long long>> capacity(n, std::vector<long long>(n, 0));
+
+		for (const auto& edge : graph.edges) {
+			capacity[edge.from][edge.to] += edge.capacity;
+		}
+
+		long long maxFlow = 0;
+
+		while (true) {
+			std::vector<int> parent(n, -1);
+			std::queue<int> q;
+
+			q.push(source);
+			parent[source] = source;
+
+			while (!q.empty() && parent[sink] == -1) {
+				int v = q.front();
+				q.pop();
+
+				for (int u = 0; u < n; u++) {
+					if (parent[u] == -1 && capacity[v][u] > 0) {
+						parent[u] = v;
+						q.push(u);
+					}
+				}
+			}
+
+			if (parent[sink] == -1) break;
+
+			long long flow = LLONG_MAX;
+
+			for (int v = sink; v != source; v = parent[v]) {
+				int u = parent[v];
+				flow = std::min(flow, capacity[u][v]);
+			}
+
+			for (int v = sink; v != source; v = parent[v]) {
+				int u = parent[v];
+				capacity[u][v] -= flow;
+				capacity[v][u] += flow;
+			}
+
+			maxFlow += flow;
+		}
+
+		return maxFlow;
+	}
+
+}
+
+void GTS::showMaxFlow() const {
+	int fromId, toId;
+	if (!readConnectionStations(fromId, toId)) {
+		return;
+	}
+
+	const auto ids = getStationIds();
+	Graph graph{ static_cast<int>(ids.size()), {} };
+	std::unordered_map<int, int> index;
+
+	for (int i = 0; i < graph.n; ++i) {
+		index.emplace(ids[i], i);
+	}
+
+	for (const auto& [pipeId, link] : links) {
+		graph.edges.push_back(Edge{
+			index.at(link.fromStationId),
+			index.at(link.toStationId),
+			pipes.at(pipeId).getCapacity()
+			});
+	}
+
+	const long long flow = participant_2(
+		graph, index.at(fromId), index.at(toId));
+
+	std::cout << "Максимальный поток: " << flow << " усл. ед.\n";
+}
 
 void GTS::addPipe() {
 	::addPipe(pipes);
@@ -405,6 +503,41 @@ double GTS::runDijkstra(
 	}
 
 	return dist[target];
+}
+
+void GTS::showShortestPath() const {
+	int fromId, toId;
+	if (!readConnectionStations(fromId, toId)) {
+		return;
+	}
+
+	const auto ids = getStationIds();
+	const int start = static_cast<int>(
+		std::find(ids.begin(), ids.end(), fromId) - ids.begin());
+	const int target = static_cast<int>(
+		std::find(ids.begin(), ids.end(), toId) - ids.begin());
+
+	std::vector<int> previous;
+	const double length = runDijkstra(
+		static_cast<int>(ids.size()), buildWeightedEdges(ids),
+		start, target, previous);
+
+	if (std::isinf(length)) {
+		std::cout << "Путь между выбранными КС не найден\n";
+		return;
+	}
+
+	std::vector<int> path;
+	for (int current = target; current != -1; current = previous[current]) {
+		path.push_back(ids[current]);
+	}
+	std::reverse(path.begin(), path.end());
+
+	std::cout << "Кратчайший путь: " << path.front();
+	for (std::size_t i = 1; i < path.size(); ++i) {
+		std::cout << " -> " << path[i];
+	}
+	std::cout << "\nДлина: " << length << " км\n";
 }
 
 void GTS::showAdjacencyMatrix() const {

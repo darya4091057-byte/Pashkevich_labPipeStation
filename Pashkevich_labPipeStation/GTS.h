@@ -57,4 +57,6 @@ public:
 	void disconnectPipe();
 	void showAdjacencyMatrix() const;
 	void showTopologicalOrder() const;
+	void showShortestPath() const;
+	void showMaxFlow() const;
 };

@@ -71,9 +71,11 @@ int main() {
         cout << "15-отключить трубу\n";
         cout << "16-показать матрицу смежности\n";
         cout << "17-топологическая сортировка\n";
+        cout << "18-кратчайший путь\n";
+        cout << "19-максимальный поток\n";
         cout << "0-выход\n";
         cout << "Выбор: ";
-        choice = GetCorrectNumber<int>(0, 17);
+        choice = GetCorrectNumber<int>(0, 19);
 
         switch (choice) {
         case 1: 
@@ -126,6 +128,12 @@ int main() {
             break;
         case 17:
             network.showTopologicalOrder();
+            break;
+        case 18:
+            network.showShortestPath();
+            break;
+        case 19:
+            network.showMaxFlow();
             break;
         case 0: 
             cout << "Выход\n";
