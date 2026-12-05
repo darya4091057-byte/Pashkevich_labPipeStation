@@ -1,6 +1,8 @@
 #include "Pipe.h"
 #include "abstractions.h"
 #include <unordered_map>
+#include <cmath>
+#include <limits>
 using namespace std;
 
 int Pipe::nextId = 1;
@@ -16,6 +18,28 @@ Pipe::Pipe() {
 int Pipe::max_id()
 {
     return nextId;
+}
+
+double Pipe::getWeight() const {
+    if (repair) {
+        return std::numeric_limits<double>::infinity();
+    }
+
+    return length;
+}
+
+long long Pipe::getCapacity() const {
+    if (repair) {
+        return 0;
+    }
+
+    const double diameterM = diameter / 1000.0;
+    const double lengthM = length * 1000.0;
+    constexpr double scale = 1'000'000.0;
+
+    return std::llround(
+        scale * std::sqrt(std::pow(diameterM, 5) / lengthM)
+    );
 }
 
 istream& operator>>(istream& is, Pipe& p) {

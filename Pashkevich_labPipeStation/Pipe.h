@@ -21,7 +21,9 @@ public:
     std::string getName() const { return name; }
     int getDiameter() const { return diameter; }
     bool isRepair() const { return repair; }
-    //void setRepair(bool r) { repair = r; }
+    double getWeight() const;
+    long long getCapacity() const;
+
     void Switch() { repair = !repair; }
 
 
