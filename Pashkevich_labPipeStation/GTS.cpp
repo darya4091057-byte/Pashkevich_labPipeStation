@@ -3,6 +3,11 @@
 #include <fstream>
 #include <algorithm>
 #include <iomanip>
+#include <cmath>
+#include <functional>
+#include <limits>
+#include <queue>
+#include <utility>
 using namespace std;
 
 void GTS::addPipe() {
@@ -334,6 +339,72 @@ vector<vector<int>> GTS::buildAdjacencyMatrix(
 		matrix[from][to] = 1;
 	}
 	return matrix;
+}
+
+std::vector<std::tuple<int, int, double>> GTS::buildWeightedEdges(
+	const std::vector<int>& ids) const {
+	std::unordered_map<int, int> index;
+
+	for (std::size_t i = 0; i < ids.size(); ++i) {
+		index.emplace(ids[i], static_cast<int>(i));
+	}
+
+	std::vector<std::tuple<int, int, double>> edges;
+
+	for (const auto& [pipeId, link] : links) {
+		const double weight = pipes.at(pipeId).getWeight();
+
+		if (std::isinf(weight)) {
+			continue;
+		}
+
+		edges.emplace_back(index.at(link.fromStationId),
+			index.at(link.toStationId), weight);
+	}
+
+	return edges;
+}
+
+double GTS::runDijkstra(
+	int n, const std::vector<std::tuple<int, int, double>>& edges,
+	int start, int target, std::vector<int>& previous) const {
+	std::vector<std::vector<std::pair<int, double>>> graph(n);
+	for (const auto& [from, to, weight] : edges) {
+		graph[from].emplace_back(to, weight);
+	}
+
+	const double inf = std::numeric_limits<double>::infinity();
+	std::vector<double> dist(n, inf);
+	previous.assign(n, -1);
+
+	using Node = std::pair<double, int>;
+	std::priority_queue<Node, std::vector<Node>, std::greater<Node>> queue;
+
+	dist[start] = 0.0;
+	queue.emplace(0.0, start);
+
+	while (!queue.empty()) {
+		const auto [currentDist, from] = queue.top();
+		queue.pop();
+
+		if (currentDist > dist[from]) {
+			continue;
+		}
+		if (from == target) {
+			break;
+		}
+
+		for (const auto& [to, weight] : graph[from]) {
+			const double newDist = currentDist + weight;
+			if (newDist < dist[to]) {
+				dist[to] = newDist;
+				previous[to] = from;
+				queue.emplace(newDist, to);
+			}
+		}
+	}
+
+	return dist[target];
 }
 
 void GTS::showAdjacencyMatrix() const {

@@ -4,6 +4,7 @@
 #include "Station.h"
 #include <fstream>
 #include <vector>
+#include <tuple>
 
 struct Link {
 	int fromStationId;
@@ -24,6 +25,14 @@ private:
 	std::vector<int> getStationIds() const;
 	std::vector<std::vector<int>> buildAdjacencyMatrix(
 		const std::vector<int>& ids) const;
+
+	std::vector<std::tuple<int, int, double>> buildWeightedEdges(
+		const std::vector<int>& ids) const;
+
+	double runDijkstra(
+		int n, const std::vector<std::tuple<int, int, double>>& edges,
+		int start, int target, std::vector<int>& previous) const;
+
 	std::vector<int> countIncoming(
 		const std::vector<std::vector<int>>& matrix) const;
 	int findReadyStation(const std::vector<int>& incoming) const;
